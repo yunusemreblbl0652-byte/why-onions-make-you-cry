@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why Onions Make You Cry</title>
+<meta name="claude:search" content="A three-stage science game about why chopping onions makes people cry. You slice onion cells, watch the gas drift to an eye, then try a sharp knife, chilling, airflow and goggles to lower a tear meter. Colorful, mobile-friendly, like a kitchen science mini-game.">
+<style>
+:root{--bg:#fbf1f4;--card:#ffffff;--panel:#fff7fa;--ink:#3a1534;--mute:#7a5a74;--line:#ecd3e0;--onion:#8e3a7c;--cell:#ecd0e4;--broken:#e0357a;--gas:#9cc21f;--tear:#2f8fe0;--accent:#8e3a7c;--accent-ink:#fff;--sclera:#ffffff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1020;--card:#2a1930;--panel:#33203a;--ink:#f8e9f3;--mute:#c4a3ba;--line:#4a3055;--onion:#c364ad;--cell:#5a3a66;--broken:#ff5c9a;--gas:#c5e84a;--tear:#5db2ff;--accent:#d27fc0;--accent-ink:#2a1030;--sclera:#f4f1f6}}
+:root[data-theme="dark"]{--bg:#1b1020;--card:#2a1930;--panel:#33203a;--ink:#f8e9f3;--mute:#c4a3ba;--line:#4a3055;--onion:#c364ad;--cell:#5a3a66;--broken:#ff5c9a;--gas:#c5e84a;--tear:#5db2ff;--accent:#d27fc0;--accent-ink:#2a1030;--sclera:#f4f1f6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:14px 14px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;margin:0;letter-spacing:-.01em}
+.pills{display:flex;gap:6px;margin:12px 0}
+.pills span{flex:1;text-align:center;font-size:.78rem;font-weight:600;padding:6px 4px;border-radius:99px;background:var(--card);border:2px solid var(--line);color:var(--mute)}
+.pills .on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pills .done{border-color:var(--gas);color:var(--ink)}
+canvas{width:100%;height:auto;aspect-ratio:6/5;display:block;border-radius:18px;border:2px solid var(--line);touch-action:none;background:var(--panel)}
+.meter{margin:12px 0 4px}
+.mrow{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem}
+.bar{height:16px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.fill{height:100%;width:0;border-radius:99px;background:var(--tear);transition:width .12s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}
+.card h2{font-size:1.05rem;margin:0 0 4px;font-family:Georgia,serif}
+.card p{margin:0}
+#fact{margin-top:8px;color:var(--mute);font-size:.95rem;min-height:3em}
+.chain{display:flex;gap:6px;margin-top:8px}
+.chain span{flex:1;font-size:.75rem;text-align:center;padding:6px 4px;border-radius:10px;background:var(--panel);border:2px dashed var(--line);color:var(--mute)}
+.chain .lit{border:2px solid var(--gas);color:var(--ink);background:var(--card)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button{font:inherit;cursor:pointer;border:0}
+.tool{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;color:var(--ink);min-height:84px}
+.tool b{display:block;font-size:.95rem}
+.tool small{color:var(--mute);font-size:.78rem;line-height:1.3;display:block;margin-top:2px}
+.tool[aria-pressed="true"]{border-color:var(--gas);background:var(--panel);box-shadow:inset 0 0 0 2px var(--gas)}
+.tool:disabled{opacity:.6}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:14px;border-radius:14px;font-weight:700;font-size:1rem;background:var(--accent);color:var(--accent-ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt{background:var(--tear);color:#fff}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:6px 12px;font-weight:600}
+button:focus-visible{outline:3px solid var(--tear);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Why onions make you cry</h1><button class="ghost" id="reset">Reset</button></header>
+<div class="pills" id="pills"><span>1 Cut</span><span>2 Gas</span><span>3 Fix</span></div>
+<canvas id="c" aria-label="Onion game scene"></canvas>
+<div class="meter"><div class="mrow"><span id="mlabel">Cells broken</span><span id="mval">0</span></div><div class="bar"><div class="fill" id="fill"></div></div></div>
+<div class="card"><h2 id="title"></h2><p id="inst"></p><p id="fact"></p>
+<div class="chain" id="chain"><span>Walls break</span><span>Enzyme meets sulfur</span><span>Gas escapes</span></div></div>
+<div class="tools" id="tools" hidden>
+<button class="tool" data-k="sharp" aria-pressed="false"><b>🔪 Sharp knife</b><small>Slices cleanly, so fewer cells get crushed.</small></button>
+<button class="tool" data-k="chill" aria-pressed="false"><b>❄️ Chill it</b><small>Cold slows the reaction and the gas.</small></button>
+<button class="tool" data-k="fan" aria-pressed="false"><b>🌬️ Airflow</b><small>A fan or vent blows gas away.</small></button>
+<button class="tool" data-k="gog" aria-pressed="false"><b>🥽 Goggles</b><small>A barrier keeps gas off your eyes.</small></button>
+</div>
+<div class="btns">
+<button class="btn alt" id="hold" hidden>Hold to chop</button>
+<button class="btn alt" id="go" hidden>Chop for 8 seconds</button>
+<button class="btn" id="next">Next</button>
+</div>
+</main>
+<script>
+const W=360,H=300,cv=document.getElementById("c"),cx=cv.getContext("2d"),$=id=>document.getElementById(id);
+const dpr=Math.min(window.devicePixelRatio||1,3);cv.width=W*dpr;cv.height=H*dpr;
+const EX=290,EY=125,GOAL=12;
+let stage=1,meter=0,parts=[],tears=[],cells=[],broken=0,chop=false,trail=[],down=false,pt=null,round={on:false,t:0,done:false},fx={sharp:0,chill:0,fan:0,gog:0},tick=0,flash=0;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function setStage(n){
+  stage=n;parts=[];tears=[];meter=0;chop=false;round={on:false,t:0,done:false};trail=[];
+  if(n==1){broken=0;cells=[];for(let gx=-5;gx<=5;gx++)for(let gy=-5;gy<=5;gy++){const x=180+gx*28,y=150+gy*28;if(Math.hypot(x-180,y-150)<118)cells.push({x,y,b:false})}}
+  if(n==3)for(const k in fx)fx[k]=0;
+  document.querySelectorAll(".tool").forEach(b=>b.setAttribute("aria-pressed","false"));
+  [...$("pills").children].forEach((p,i)=>p.className=i+1==n?"on":i+1<n?"done":"");
+  $("tools").hidden=n!=3;$("chain").hidden=n!=1;$("hold").hidden=n!=2;$("go").hidden=n!=3;
+  $("next").hidden=n==3;
+  $("title").textContent=["Stage 1: Cut the onion","Stage 2: Gas meets eye","Stage 3: Stop the tears"][n-1];
+  $("inst").textContent=["Drag across the onion to slice it. Each broken cell turns pink.","Hold “Hold to chop” and watch where the gas goes.","Switch on some tricks, then chop for 8 seconds. Can you keep tears under 30%?"][n-1];
+  $("next").textContent=n==1?"Next: follow the gas":"Next: stop the tears";
+  $("mlabel").textContent=n==1?"Cells broken":"Tear meter";
+  $("go").textContent="Chop for 8 seconds";$("go").disabled=false;
+  if(n==3)$("fact").textContent="Each trick attacks a different step: crushing cells, making gas, moving gas, or reaching your eyes.";
+}
+
+function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
+function cut(a,b){for(const c of cells)if(!c.b&&segDist(c,a,b)<17){c.b=true;broken++;for(let i=0;i<5;i++)parts.push({x:c.x,y:c.y,vx:rnd(-.3,.3),vy:rnd(-1,-.4),life:rnd(80,130),k:rnd(0,6)})}}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener("pointerdown",e=>{if(stage!=1)return;cv.setPointerCapture(e.pointerId);down=true;pt=pos(e);cut(pt,pt);trail=[pt]});
+cv.addEventListener("pointermove",e=>{if(!down)return;const p=pos(e);cut(pt,p);pt=p;trail.push(p);if(trail.length>14)trail.shift()});
+["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>down=false));
+
+function spawn(){
+  const p=0.6*(fx.sharp?.5:1)*(fx.chill?.5:1);
+  if(Math.random()<p)parts.push({x:rnd(92,104),y:rnd(172,182),s:rnd(1.1,1.6),k:rnd(0,6),fan:fx.fan&&Math.random()<.8});
+}
+function update(){
+  tick++;
+  if(stage==1){
+    for(const c of cells)if(c.b&&Math.random()<.02)parts.push({x:c.x,y:c.y,vx:rnd(-.3,.3),vy:rnd(-.9,-.4),life:110,k:rnd(0,6)});
+    for(const p of parts){p.k+=.1;p.x+=p.vx+Math.sin(p.k)*.3;p.y+=p.vy;p.life--}
+    parts=parts.filter(p=>p.life>0);
+    if(!down&&trail.length)trail.shift();
+  }else{
+    if(round.on){chop=true;round.t++;if(round.t>=480)finishRound()}
+    if(chop)spawn();
+    for(const p of parts){
+      p.k+=.15;
+      if(p.fan){p.x-=1.2;p.y-=.5}
+      else{const dx=EX-p.x,dy=EY-p.y,d=Math.hypot(dx,dy);
+        if(fx.gog&&d<58){p.fan=true;continue}
+        if(d<30){p.hit=true;meter=Math.min(100,meter+.6);flash=6;continue}
+        p.x+=dx/d*p.s+Math.sin(p.k)*.4;p.y+=dy/d*p.s+Math.cos(p.k*1.3)*.4}
+    }
+    parts=parts.filter(p=>!p.hit&&p.x>-10&&p.y>-10);
+    if(meter>30&&Math.random()<(meter-30)/700)tears.push({x:EX-12+rnd(0,26),y:EY+12,vy:.3,r:rnd(2,4)});
+    for(const t of tears){t.vy+=.08;t.y+=t.vy}
+    tears=tears.filter(t=>t.y<H+6);
+    if(flash>0)flash--;
+  }
+}
+function finishRound(){
+  round.on=false;round.done=true;chop=false;$("go").disabled=false;$("go").textContent="Try again";
+  const m=Math.round(meter),miss=[];
+  if(!fx.sharp)miss.push("a sharp knife");if(!fx.chill)miss.push("chilling");if(!fx.fan)miss.push("airflow");if(!fx.gog)miss.push("goggles");
+  let t=m<=30?"Dry-eyed chef! Tears at "+m+"%. You blocked the gas at several steps.":m<=60?"Better, with tears at "+m+"%, but still teary.":"Tears at "+m+"%. Waterworks!";
+  if(m>30&&miss.length)t+=" Try adding "+miss.join(" or ")+".";
+  if(m<=30)t+=" The tears were a defense reflex that your tricks mostly prevented.";
+  $("fact").textContent=t;
+  $("next").hidden=false;$("next").textContent="Play again";$("next").disabled=false;
+}
+
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function gasDot(p,a){cx.fillStyle=css("--gas");cx.globalAlpha=a;cx.beginPath();cx.arc(p.x,p.y,4.5,0,7);cx.fill();cx.globalAlpha=a*.5;cx.beginPath();cx.arc(p.x+2,p.y-2,2.5,0,7);cx.fill();cx.globalAlpha=1}
+
+function drawCut(){
+  cx.fillStyle="#b9569f";cx.beginPath();cx.arc(180,150,126,0,7);cx.fill();
+  cx.save();cx.beginPath();cx.arc(180,150,119,0,7);cx.clip();
+  cx.fillStyle="#f6e6f1";cx.fillRect(0,0,W,H);
+  for(const c of cells){
+    cx.fillStyle=c.b?css("--broken"):css("--cell");rr(c.x-12,c.y-12,24,24,6);cx.fill();
+    if(c.b){cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.moveTo(c.x-7,c.y-7);cx.lineTo(c.x+7,c.y+7);cx.moveTo(c.x+7,c.y-7);cx.lineTo(c.x-7,c.y+7);cx.stroke()}
+  }
+  cx.restore();
+  for(const p of parts)gasDot(p,Math.min(1,p.life/60)*.9);
+  if(trail.length>1){cx.strokeStyle=css("--ink");cx.lineWidth=4;cx.lineCap="round";cx.globalAlpha=.6;cx.beginPath();trail.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke();cx.globalAlpha=1}
+  if(broken==0){cx.fillStyle=css("--ink");cx.font="600 14px system-ui";cx.textAlign="center";cx.fillText("Swipe here",180,152);cx.textAlign="left"}
+}
+function drawEye(){
+  const sq=meter/100;cx.save();cx.translate(EX,EY);cx.scale(1,1-sq*.5);
+  cx.beginPath();cx.moveTo(-42,0);cx.quadraticCurveTo(0,-40,42,0);cx.quadraticCurveTo(0,40,-42,0);cx.closePath();
+  cx.fillStyle=css("--sclera");cx.fill();cx.save();cx.clip();
+  cx.fillStyle="#4f86cf";cx.beginPath();cx.arc(0,0,18,0,7);cx.fill();cx.fillStyle="#1b1020";cx.beginPath();cx.arc(0,0,8.5,0,7);cx.fill();
+  cx.fillStyle="#fff";cx.beginPath();cx.arc(-5,-6,3,0,7);cx.fill();
+  cx.fillStyle="rgba(224,40,80,"+(sq*.5+(flash>0?.1:0))+")";cx.fillRect(-45,-45,90,90);cx.restore();
+  cx.strokeStyle=css("--ink");cx.lineWidth=3;cx.stroke();cx.restore();
+  if(stage==3&&fx.gog){cx.strokeStyle=css("--tear");cx.lineWidth=5;cx.fillStyle="rgba(93,178,255,.2)";cx.beginPath();cx.arc(EX,EY,54,0,7);cx.fill();cx.stroke()}
+}
+function drawScene(){
+  const col=fx.chill?"#6c7fc6":css("--onion");
+  cx.fillStyle=col;cx.beginPath();cx.ellipse(75,215,50,42,0,0,7);cx.fill();
+  cx.strokeStyle="rgba(255,255,255,.35)";cx.lineWidth=2;[18,32].forEach(r=>{cx.beginPath();cx.ellipse(75,215,r,r*.85,0,0,7);cx.stroke()});
+  cx.fillStyle="#7fae3c";cx.beginPath();cx.moveTo(68,176);cx.lineTo(75,150);cx.lineTo(82,176);cx.fill();
+  if(fx.chill){cx.font="22px serif";cx.fillText("❄️",52,222)}
+  const off=chop?Math.sin(tick*.45)*14:0;
+  cx.fillStyle=fx.sharp?"#e4edf3":"#a7a0a4";cx.beginPath();cx.moveTo(40,122+off);cx.lineTo(130,122+off);cx.lineTo(130,170+off);cx.lineTo(40,176+off);cx.closePath();cx.fill();
+  cx.fillStyle="#5a3a2a";rr(130,126+off,38,18,5);cx.fill();
+  if(!fx.sharp){cx.fillStyle=css("--panel");[55,75,95,115].forEach(x=>{cx.beginPath();cx.arc(x,174+off,3,0,7);cx.fill()})}
+  if(fx.fan){cx.font="30px serif";cx.fillText("🌬️",120,225);cx.fillStyle=css("--mute");cx.font="600 11px system-ui";cx.fillText("airflow",120,243)}
+  for(const p of parts)gasDot(p,.9);
+  drawEye();
+  cx.fillStyle=css("--tear");for(const t of tears){cx.beginPath();cx.arc(t.x,t.y,t.r,0,7);cx.fill()}
+  cx.fillStyle=css("--mute");cx.font="600 12px system-ui";cx.fillText("gas",200,215);
+}
+function draw(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.fillStyle=css("--panel");cx.fillRect(0,0,W,H);
+  stage==1?drawCut():drawScene();
+}
+function ui(){
+  const v=stage==1?Math.min(100,broken/GOAL*100):meter;
+  $("fill").style.width=v+"%";$("fill").style.background=stage==1?"var(--broken)":"var(--tear)";
+  $("mval").textContent=stage==1?Math.min(broken,GOAL)+" / "+GOAL:Math.round(meter)+"%";
+  if(stage==1){
+    $("fact").textContent=broken==0?"Inside onion cells, enzymes and sulfur-containing compounds are stored in separate compartments.":broken<6?"Cell walls break, so the enzymes meet the sulfur compounds and react. One product is the gas syn-propanethial-S-oxide.":broken<GOAL?"The gas escapes into the air. The more cells you break, the more gas you release.":"Lots of gas is floating up. Next, see where it goes.";
+    [...$("chain").children].forEach((s,i)=>s.classList.toggle("lit",broken>=[1,1,3][i]));
+    $("next").disabled=broken<GOAL;
+  }else if(stage==2){
+    $("fact").textContent=meter<1?"Chop to release gas toward the eye.":meter<25?"The gas drifts through the air toward the eye.":meter<55?"It dissolves in the eye’s moisture and irritates the nerves on the surface.":meter<100?"The brain gets the alarm and triggers a defense reflex: tears flush the irritant out.":"Full reflex. Tears wash the gas away. It stings, but it’s harmless.";
+    $("next").disabled=meter<100;
+  }
+}
+function loop(){update();draw();if(tick%4==0)ui();requestAnimationFrame(loop)}
+
+const hold=$("hold");
+["pointerdown"].forEach(t=>hold.addEventListener(t,e=>{e.preventDefault();chop=true}));
+["pointerup","pointercancel","pointerleave"].forEach(t=>hold.addEventListener(t,()=>chop=false));
+hold.addEventListener("keydown",e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();chop=true}});
+hold.addEventListener("keyup",()=>chop=false);
+hold.addEventListener("contextmenu",e=>e.preventDefault());
+$("go").addEventListener("click",()=>{meter=0;parts=[];tears=[];round={on:true,t:0,done:false};$("go").disabled=true;$("go").textContent="Chopping…";$("next").hidden=true;
+  document.querySelectorAll(".tool").forEach(b=>b.disabled=true);$("fact").textContent="Chopping! Watch the gas and the meter.";});
+setInterval(()=>{if(stage==3){const r=round.on;document.querySelectorAll(".tool").forEach(b=>b.disabled=r);if(r)$("go").textContent="Chopping… "+Math.ceil((480-round.t)/60)+"s"}},200);
+document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;fx[k]=fx[k]?0:1;b.setAttribute("aria-pressed",!!fx[k])}));
+$("next").addEventListener("click",()=>{stage==3?setStage(1):setStage(stage+1)});
+$("reset").addEventListener("click",()=>setStage(1));
+setStage(1);loop();
+</script>
+</body>
+</html>
